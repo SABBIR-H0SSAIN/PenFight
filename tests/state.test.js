@@ -53,7 +53,13 @@ test("every mode defaults to Matador High School and preserves saved pen choices
     );
   }
   const preferences = structuredClone(fresh.get().preferences);
+  assert.equal(preferences.vs.difficulty, "expert");
+  assert.deepEqual([preferences.ai.a, preferences.ai.b], ["minimax", "mcts"]);
   preferences.vs.pen = "gel";
+  preferences.vs.aiPen.pen = "matador_smoothy";
+  preferences.vs.aiPen.colors.matador_smoothy = "#123456";
+  preferences.vs.goal = 20;
+  preferences.ai.goal = 15;
   preferences.train.pen = "matador_smoothy";
   preferences.ai.penA.pen = "matador_all_time";
   preferences.ai.penB.pen = "matador_i_teen";
@@ -64,9 +70,13 @@ test("every mode defaults to Matador High School and preserves saved pen choices
   saved = JSON.stringify(preferences);
   const returning = createUiStore();
   hydrateState(engine, returning);
-  assert.deepEqual(returning.get().preferences, preferences);
+  assert.deepEqual(returning.get().preferences, {
+    ...preferences,
+    vs: { ...preferences.vs, goal: 10 },
+    ai: { ...preferences.ai, goal: 10 },
+  });
   for (const [mode, expected] of [
-    ["vs", ["gel", "gel"]],
+    ["vs", ["gel", "matador_smoothy"]],
     ["train", ["matador_smoothy", "matador_smoothy"]],
     ["aivai", ["matador_all_time", "matador_i_teen"]],
     ["pvp", ["matador_smoothy", "gel"]],
@@ -132,11 +142,14 @@ test("coercible arrays in saved pen, difficulty, algorithm and colour fields can
     vs: {
       pen: ["ball"],
       difficulty: ["expert"],
+      goal: "20",
+      aiPen: { pen: "removed", colors: { matador_hs: "invalid" } },
       colors: { ball: ["#aabbcc"] },
     },
     train: { algorithm: ["mcts"] },
     ai: {
       a: ["mcts"],
+      goal: 100,
       b: ["astar"],
       sa: "beginner",
       sb: "beginner",
@@ -159,10 +172,13 @@ test("coercible arrays in saved pen, difficulty, algorithm and colour fields can
   hydrateState(engine, ui);
   assert.deepEqual(ui.get().preferences.vs, {
     pen: "matador_hs",
-    difficulty: "advanced",
+    difficulty: "expert",
     colors: {},
+    aiPen: { pen: "matador_hs", colors: { matador_hs: "#ef4d33" } },
+    goal: undefined,
   });
-  assert.equal(ui.get().preferences.ai.a, "astar");
+  assert.equal(ui.get().preferences.ai.a, "minimax");
+  assert.equal(ui.get().preferences.ai.goal, undefined);
   assert.equal(ui.get().preferences.ai.b, "mcts");
   assert.equal(Object.hasOwn(ui.get().preferences.ai, "sa"), false);
   assert.equal(Object.hasOwn(ui.get().preferences.ai, "sb"), false);
@@ -266,7 +282,7 @@ test("persisted removed algorithms fall back to supported menu defaults", async 
   hydrateState(engine, ui);
   const preferences = ui.get().preferences;
   assert.equal(preferences.train.algorithm, "auto");
-  assert.equal(preferences.ai.a, "astar");
+  assert.equal(preferences.ai.a, "minimax");
   assert.equal(preferences.ai.b, "mcts");
 });
 

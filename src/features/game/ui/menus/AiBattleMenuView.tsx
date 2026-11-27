@@ -1,11 +1,12 @@
 "use client";
-import { CONFIG_LIMITS } from "@/config/config";
+import { CONFIG_LIMITS, gameConfig } from "@/config/config";
 import {
   useGamePreferences,
   useGameServices,
 } from "@/features/game/runtime/GameProvider";
 import { PenSelector } from "@/features/pen/ui/PenSelector";
 import { AlgorithmSelect } from "@/features/game/ui/controls/AlgorithmSelect";
+import { RoundGoalSelect } from "../controls/RoundGoalSelect";
 import { MenuPage } from "./MenuPage";
 export function AiBattleMenuView() {
   const services = useGameServices();
@@ -37,6 +38,11 @@ export function AiBattleMenuView() {
           />
         </label>
       </div>
+      <RoundGoalSelect
+        value={value.goal}
+        defaultGoal={gameConfig.matches.aiGoal}
+        onChange={(goal) => update({ goal })}
+      />
       <div className="two ai-pen-columns">
         <section className="ai-pen-panel">
           <h3>AI A pen</h3>

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createGameEngine } from "../src/game/engine.js";
 import { buildMatchOptions } from "../src/game/controller/modes.js";
 
-test("human and AI use identical pen physics and contrasting colours for every selection", () => {
+test("practice and legacy versus setups use matching pen physics and contrasting colours", () => {
   const engine = createGameEngine();
   for (const difficulty of Object.keys(engine.LEVELS)) {
     for (const pen of Object.keys(engine.PENS)) {
@@ -70,6 +70,7 @@ test("AI Battle keeps selected algorithms and pens without aim noise or random m
         sa: "beginner",
         sb: "advanced",
         speed: 4,
+        goal: 7,
         penA: { pen: "gel", colors: {} },
         penB: { pen: "ball", colors: {} },
       },
@@ -94,4 +95,30 @@ test("AI Battle keeps selected algorithms and pens without aim noise or random m
   );
   assert.deepEqual(match.pens, ["gel", "ball"]);
   assert.equal(match.speed, 4);
+  assert.equal(match.goal, 7);
+});
+
+test("versus passes independent pen models, colours and the selected goal into the match", () => {
+  const engine = createGameEngine();
+  const match = buildMatchOptions(
+    engine,
+    { name: "Tester" },
+    {
+      vs: {
+        pen: "matador_hs",
+        colors: { matador_hs: "#123abc" },
+        aiPen: {
+          pen: "matador_smoothy",
+          colors: { matador_smoothy: "#abcdef" },
+        },
+        difficulty: "expert",
+        goal: 10,
+      },
+    },
+    "vs",
+  );
+  assert.deepEqual(match.pens, ["matador_hs", "matador_smoothy"]);
+  assert.deepEqual(match.penColors, ["#123abc", "#abcdef"]);
+  assert.equal(match.ai[1].level, "expert");
+  assert.equal(match.goal, 10);
 });

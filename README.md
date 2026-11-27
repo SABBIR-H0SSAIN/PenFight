@@ -61,12 +61,12 @@ Play with a friend, challenge an AI opponent, or watch two algorithms face off. 
 
 ## Game modes
 
-| Mode                | Description                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| **Two Players**     | Local pass-and-play matches with separate pen selections and player names.             |
-| **Play vs AI**      | Challenge beginner, advanced, or expert opponents.                                     |
-| **AI vs AI Battle** | Pick each opponent's algorithm and pen, then watch at 1×, 2×, or 4× speed.             |
-| **Practice Lab**    | Choose an opponent algorithm, keep the inspector open, and request hints on your turn. |
+| Mode                | Description                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Two Players**     | Local pass-and-play matches with separate pen selections and player names.                                     |
+| **Play vs AI**      | Choose both pens and a round-win target. Expert is the default difficulty.                                     |
+| **AI vs AI Battle** | Choose a round-win target and both pens. Minimax vs MCTS is the default matchup, with 1×, 2×, and 4× playback. |
+| **Practice Lab**    | Choose an opponent algorithm, keep the inspector open, and request hints on your turn.                         |
 
 ### How to play
 

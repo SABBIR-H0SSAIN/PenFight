@@ -68,10 +68,20 @@ export function hydrateState(engine, ui) {
         colors: { ...old.colors, ...legacyColors },
       };
     preferences[key] = {
+      ...old,
       ...pen(value, old),
       difficulty: difficulty(value.difficulty, old.difficulty),
     };
   }
+  function savedGoal(value) {
+    const [min, max] = CONFIG_LIMITS.aiMatchGoalRange;
+    // Older builds accepted saved targets up to 99.
+    return Number.isInteger(value) && value >= min && value <= 99
+      ? Math.min(value, max)
+      : undefined;
+  }
+  preferences.vs.aiPen = pen(saved?.vs?.aiPen, preferences.vs.aiPen);
+  preferences.vs.goal = savedGoal(saved?.vs?.goal);
   preferences.train.algorithm =
     saved?.train?.algorithm === "auto"
       ? "auto"
@@ -80,6 +90,7 @@ export function hydrateState(engine, ui) {
     pvp = saved?.pvp || {};
   preferences.ai = {
     a: algorithm(ai.a, preferences.ai.a),
+    goal: savedGoal(ai.goal),
     b: algorithm(ai.b, preferences.ai.b),
     speed: CONFIG_LIMITS.speeds.includes(ai.speed)
       ? ai.speed

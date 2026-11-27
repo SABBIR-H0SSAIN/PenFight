@@ -13,7 +13,7 @@ export function LocalMatchMenuView() {
   const update = (patch: Partial<typeof value>) =>
     setPreferences({ ...preferences, pvp: { ...value, ...patch } });
   return (
-    <MenuPage view="pvp" title="Human vs Human">
+    <MenuPage view="pvp" title="Player vs Player">
       <div className="two">
         <label className="f">
           Player 1

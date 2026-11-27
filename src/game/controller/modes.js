@@ -35,8 +35,9 @@ export function aiConfigFor(PF, spec) {
 }
 export function buildMatchOptions(PF, settings, preferences, mode) {
   if (mode === "vs" || mode === "train") {
-    const selection = preferences[mode === "vs" ? "vs" : "train"],
+    const selection = preferences[mode],
       L = PF.LEVELS[selection.difficulty];
+    const opponent = mode === "vs" ? selection.aiPen : null;
     const algorithm =
       mode === "train" && selection.algorithm !== "auto"
         ? selection.algorithm
@@ -44,17 +45,19 @@ export function buildMatchOptions(PF, settings, preferences, mode) {
     return {
       humans: [true, false],
       names: [settings.name || "You", gameConfig.matches.aiName],
-      pens: [selection.pen, selection.pen],
-      penColors: versusPenColors(PF, selection),
+      pens: [selection.pen, opponent?.pen ?? selection.pen],
+      penColors: opponent
+        ? [penColorFor(PF, selection), penColorFor(PF, opponent)]
+        : versusPenColors(PF, selection),
       goal:
         mode === "train"
           ? gameConfig.matches.trainingGoal
-          : gameConfig.matches.versusGoal,
+          : (selection.goal ?? gameConfig.matches.versusGoal),
       ai: [
         null,
         aiConfigFor(PF, { level: selection.difficulty, algo: algorithm }),
       ],
-      title: mode === "train" ? "AI Training Lab" : "Human vs AI · " + L.name,
+      title: mode === "train" ? "AI Training Lab" : "Player vs AI · " + L.name,
       lab: mode === "train",
     };
   }
@@ -69,7 +72,7 @@ export function buildMatchOptions(PF, settings, preferences, mode) {
       penColors: [penColorFor(PF, p.pen1), penColorFor(PF, p.pen2)],
       goal: p.goal,
       ai: [null, null],
-      title: "Human vs Human",
+      title: "Player vs Player",
       lab: false,
       note: "Pass and play.",
     };
@@ -85,7 +88,7 @@ export function buildMatchOptions(PF, settings, preferences, mode) {
     names: [PF.SHORT[a.a], PF.SHORT[a.b] + (a.a === a.b ? " (2)" : "")],
     pens: [a.penA.pen, a.penB.pen],
     penColors: [penColorFor(PF, a.penA), penColorFor(PF, a.penB)],
-    goal: gameConfig.matches.aiGoal,
+    goal: a.goal ?? gameConfig.matches.aiGoal,
     ai: [battleAi(a.a), battleAi(a.b)],
     title: "AI vs AI Simulation",
     lab: true,
